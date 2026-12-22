@@ -1,6 +1,16 @@
 const el=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e]))
 const video=document.querySelector('video')
 let db,items=[],current,hls,controller
+const proxy='http://127.0.0.1:17891/stream/'
+el.relay.checked=new URLSearchParams(location.search).get('relay')==='1'||localStorage.dztvRelay==='1'
+function route(url){
+ return el.relay.checked?proxy+encodeURIComponent(url):String(url)
+}
+el.relay.onchange=()=>{
+ localStorage.dztvRelay=el.relay.checked?'1':'0'
+ el.status.textContent='Relais '+(el.relay.checked?'activé':'désactivé')+' pour les prochaines connexions.'
+}
+if(el.relay.checked)localStorage.dztvRelay='1'
 const pref=()=>current?.filters||{}
 function write(remove=false){
  const tx=db.transaction('lists','readwrite')
@@ -21,6 +31,7 @@ openDB.onsuccess=async()=>{
  }
 }
 function stop(){
+ el.vlc.hidden=true
  hls?.destroy()
  video.onerror=null
  video.removeAttribute('src')
@@ -87,7 +98,15 @@ function play(c){
  video.hidden=false
  el.now.textContent=c.name
  el.status.textContent='Connexion…'
- const fail=()=>el.status.textContent='Flux inaccessible ou incompatible. Vérifiez le serveur, HTTPS et les autorisations CORS.'
+ el.vlc.hidden=false
+ el.vlc.onclick=()=>{
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob(['#EXTM3U\n'+c.url+'\n'],{type:'audio/x-mpegurl'}))
+ link.download='DZTV.m3u'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
+ const fail=()=>el.status.textContent='Flux inaccessible. Vérifiez le serveur ou essayez le relais PC ou VLC.'
  video.onerror=fail
  video.onplaying=()=>el.status.textContent=c.group
  const start=()=>video.play().catch(e=>{if(e.name==='NotAllowedError')el.status.textContent='Appuyez sur Lecture.'})
@@ -95,9 +114,9 @@ function play(c){
  hls=new Hls()
  hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)fail()})
  hls.on(Hls.Events.MANIFEST_PARSED,start)
- hls.loadSource(c.url)
+ hls.loadSource(route(c.url))
  hls.attachMedia(video)
- }else{video.src=c.url;start()}
+ }else{if(el.relay.checked)video.crossOrigin="anonymous";else video.removeAttribute("crossorigin");video.src=route(c.url);start()}
 }
 el.lists.onchange=()=>choose(items.find(i=>i.id===el.lists.value))
 el.del.onclick=()=>{
@@ -124,7 +143,7 @@ el.type.onchange=()=>{
  const hide=key==='file'?t!==2:key==='url'?t===2:t!==0
  el[key].hidden=el[key].disabled=hide
  }
- el.url.placeholder=t?'https://serveur/liste.m3u':'https://serveur:port'
+ el.url.placeholder=t?'http://serveur/liste.m3u':'http://serveur:port'
 }
 function parse(text,base){
  const channels=[]
@@ -148,13 +167,13 @@ el.form.onsubmit=async e=>{
  controller=new AbortController()
  const signal=controller.signal
  async function request(url){
- const r=await fetch(url,{signal,cache:'no-store',referrerPolicy:'no-referrer'})
+ const r=await fetch(route(url),{signal,cache:'no-store',referrerPolicy:'no-referrer'})
  if(!r.ok)throw Error()
  return r
  }
  try{
  const t=el.type.selectedIndex
- const url=t===2?null:new URL(el.url.value)
+ const url=t===2?null:new URL(/^https?:\/\//i.test(el.url.value.trim())?el.url.value.trim():'http://'+el.url.value.trim())
  if(url&&!/^https?:$/.test(url.protocol))throw Error()
  let channels
  if(t===0){
@@ -166,7 +185,7 @@ el.form.onsubmit=async e=>{
  channels=streams.filter(x=>/^\d+$/.test(x.stream_id)).map(x=>({name:String(x.name||x.stream_id),group:groups.get(String(x.category_id))||'Autres',url:base+'/live/'+encodeURIComponent(username)+'/'+encodeURIComponent(password)+'/'+x.stream_id+'.m3u8'}))
  }else if(t===1){
  const res=await request(url)
- channels=parse(await res.text(),res.url)
+ channels=parse(await res.text(),decodeURIComponent(res.headers.get("X-Source")||"")||res.url)
  }else channels=parse(await el.file.files[0].text())
  if(signal.aborted)return
  if(!channels.length){el.error.textContent='Aucune chaîne trouvée. Vérifiez la liste ou vos identifiants.';return}
@@ -175,7 +194,7 @@ el.form.onsubmit=async e=>{
  choose(item)
  write()
  el.modal.close()
- }catch{if(!signal.aborted)el.error.textContent='Import impossible. Vérifiez les identifiants, le format et la compatibilité HTTPS et CORS du serveur.'}
+ }catch{if(!signal.aborted)el.error.textContent='Import impossible. Vérifiez le serveur et les identifiants. Pour HTTP ou CORS, lancez le relais PC et autorisez le réseau local.'}
  finally{el.submitBtn.disabled=false}
 }
 window.addEventListener('beforeinstallprompt',e=>{

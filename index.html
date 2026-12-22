@@ -8,14 +8,17 @@
 <article><div id="screen"><div id="welcome"><div class="play">▶</div><h1>Votre TV en direct</h1><p>Ajoutez une liste pour commencer.</p><button class="mint" id="start">＋ Ajouter une liste</button></div>
 <video hidden playsinline controls></video></div>
 <h2 id="now">Aucune chaîne sélectionnée</h2><p id="status">Le lecteur est en attente.</p>
-</article></main>
+<button id="vlc" hidden>Ouvrir avec VLC (.m3u)</button>
+<details><summary>Serveur HTTP · Relais PC</summary>
+<p>Sur PC, téléchargez <a href="DZTV.py" download>le relais DZTV</a> et lancez-le avec Python 3 sur cet appareil. Gardez sa fenêtre ouverte et autorisez le réseau local si demandé. Les identifiants circulent en clair vers un serveur HTTP.</p>
+<label><input type="checkbox" id="relay"> Utiliser le relais local</label></details></article></main>
 <dialog id="modal"><form id="form"><div class="row"><h2>Ajouter une liste</h2><button type="button" id="closeBtn">✕</button></div>
 <select id="type" aria-label="Format"><option>Xtream Codes</option><option>URL M3U</option><option>Fichier M3U</option></select>
 <input id="label" placeholder="Nom de la liste (facultatif)">
-<input id="url" type="url" required placeholder="https://serveur:port">
+<input id="url" type="text" inputmode="url" required placeholder="http://serveur:port">
 <input id="user" required placeholder="Nom d’utilisateur" autocomplete="username">
 <input id="pass" required type="password" placeholder="Mot de passe" autocomplete="current-password">
 <input hidden disabled required id="file" type="file" accept=".m3u,.m3u8,.txt">
 <p>Les chaînes et leurs liens, qui peuvent contenir vos identifiants, sont conservés en clair dans ce navigateur.</p>
-<p id="error" role="alert"></p><button class="mint" id="submitBtn">Importer les chaînes</button></form></dialog>
+<p>HTTP sur PC · <a href="DZTV.py" download>Télécharger le relais</a> et le lancer avec Python 3 avant l’import.</p><p id="error" role="alert"></p><button class="mint" id="submitBtn">Importer les chaînes</button></form></dialog>
 <script src="hls.min.js"></script><script src="app.js"></script></html>
