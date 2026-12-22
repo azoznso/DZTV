@@ -1,0 +1,21 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DZTV</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="192.png"><link rel="stylesheet" href="style.css">
+<header><img width="40" src="192.png"><strong>DZTV</strong><small>IPTV</small><span class="space"></span><button id="install" hidden>Installer</button><button class="mint" id="add">＋ Ajouter une liste</button></header>
+<main><aside><h2>Chaînes <small id="count">0</small></h2>
+<div class="row"><select aria-label="Liste" id="lists"></select><button id="del" title="Supprimer la liste">✕</button></div>
+<input type="search" id="query" placeholder="Rechercher une chaîne…">
+<div class="row"><select id="group" aria-label="Catégorie"></select><button id="fav" title="Favoris uniquement">☆</button></div>
+<section id="results"></section></aside>
+<article><div id="screen"><div id="welcome"><div class="play">▶</div><h1>Votre TV en direct</h1><p>Ajoutez une liste pour commencer.</p><button class="mint" id="start">＋ Ajouter une liste</button></div>
+<video hidden playsinline controls></video></div>
+<h2 id="now">Aucune chaîne sélectionnée</h2><p id="status">Le lecteur est en attente.</p>
+</article></main>
+<dialog id="modal"><form id="form"><div class="row"><h2>Ajouter une liste</h2><button type="button" id="closeBtn">✕</button></div>
+<select id="type" aria-label="Format"><option>Xtream Codes</option><option>URL M3U</option><option>Fichier M3U</option></select>
+<input id="label" placeholder="Nom de la liste (facultatif)">
+<input id="url" type="url" required placeholder="https://serveur:port">
+<input id="user" required placeholder="Nom d’utilisateur" autocomplete="username">
+<input id="pass" required type="password" placeholder="Mot de passe" autocomplete="current-password">
+<input hidden disabled required id="file" type="file" accept=".m3u,.m3u8,.txt">
+<p>Les chaînes et leurs liens, qui peuvent contenir vos identifiants, sont conservés en clair dans ce navigateur.</p>
+<p id="error" role="alert"></p><button class="mint" id="submitBtn">Importer les chaînes</button></form></dialog>
+<script src="hls.min.js"></script><script src="app.js"></script></html>
